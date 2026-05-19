@@ -1,0 +1,44 @@
+services:
+  app:
+    build:
+      context: .
+    container_name: univalle_store_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: univalle_store
+      DB_USERNAME: univalle
+      DB_PASSWORD: secret
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: univalle_store_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: univalle_store
+      POSTGRES_USER: univalle
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "55432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U univalle -d univalle_store"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
